@@ -8,55 +8,38 @@ let pendingRoute = null;
 let activeReminderLoan = null;
 let activeTone = "polite";
 
-// Full-site animated particle + shooting-streak canvas
-(function initCanvas() {
+// Full-site animated wave-mesh canvas (different from previous streaks/balls)
+(function initWaveCanvas() {
   const canvas = document.getElementById("bgCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  let w = 0, h = 0;
-  const nodes = Array.from({ length: 48 }, () => ({
-    x: Math.random(), y: Math.random(),
-    vx: (Math.random() - 0.5) * 0.0006, vy: (Math.random() - 0.5) * 0.0006,
-    r: 1.5 + Math.random() * 2.2,
-  }));
-  const streaks = Array.from({ length: 4 }, () => ({
-    x: Math.random(), y: Math.random() * 0.6, len: 80 + Math.random() * 110, speed: 0.003 + Math.random() * 0.004,
-  }));
+  let w = 0, h = 0, phase = 0;
 
   function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
   resize();
   window.addEventListener("resize", resize);
 
   function loop() {
+    phase += 0.012;
     ctx.clearRect(0, 0, w, h);
-    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
-    const nodeCol = isDark ? "rgba(34,211,238,0.55)" : "rgba(24,52,92,0.28)";
-    const lineCol = isDark ? "rgba(245,158,11,0.13)" : "rgba(217,155,0,0.16)";
+    const dark = document.documentElement.getAttribute("data-theme") !== "light";
 
-    for (const n of nodes) {
-      n.x += n.vx; n.y += n.vy;
-      if (n.x < 0 || n.x > 1) n.vx *= -1;
-      if (n.y < 0 || n.y > 1) n.vy *= -1;
-      ctx.beginPath(); ctx.arc(n.x * w, n.y * h, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = nodeCol; ctx.fill();
-    }
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const d = Math.hypot((nodes[i].x - nodes[j].x) * w, (nodes[i].y - nodes[j].y) * h);
-        if (d < 135) {
-          ctx.beginPath(); ctx.moveTo(nodes[i].x * w, nodes[i].y * h); ctx.lineTo(nodes[j].x * w, nodes[j].y * h);
-          ctx.strokeStyle = lineCol; ctx.stroke();
-        }
+    const waves = [
+      { yBase: h * 0.28, amp: 34, freq: 0.0055, speed: 1.0, stroke: dark ? "rgba(56,189,248,0.16)" : "rgba(24,52,92,0.10)" },
+      { yBase: h * 0.56, amp: 46, freq: 0.0042, speed: -0.7, stroke: dark ? "rgba(245,158,11,0.14)" : "rgba(217,155,0,0.12)" },
+      { yBase: h * 0.82, amp: 28, freq: 0.0068, speed: 0.55, stroke: dark ? "rgba(192,132,252,0.12)" : "rgba(2,132,199,0.09)" },
+    ];
+
+    for (const rv of waves) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 18) {
+        const y = rv.yBase + Math.sin(x * rv.freq + phase * rv.speed) * rv.amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
-    }
-    for (const s of streaks) {
-      s.x += s.speed; s.y += s.speed * 0.45;
-      if (s.x > 1.2 || s.y > 1.1) { s.x = -0.15; s.y = Math.random() * 0.5; }
-      const grad = ctx.createLinearGradient(s.x * w, s.y * h, (s.x * w) - s.len, (s.y * h) - s.len * 0.45);
-      grad.addColorStop(0, isDark ? "rgba(245,158,11,0.5)" : "rgba(24,52,92,0.22)");
-      grad.addColorStop(1, "transparent");
-      ctx.strokeStyle = grad; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(s.x * w, s.y * h); ctx.lineTo((s.x * w) - s.len, (s.y * h) - s.len * 0.45); ctx.stroke();
+      ctx.strokeStyle = rv.stroke;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
     }
     requestAnimationFrame(loop);
   }
@@ -192,6 +175,20 @@ document.getElementById("copyReminderBtn").addEventListener("click", () => {
   setTimeout(() => (document.getElementById("copyReminderBtn").textContent = "Copy Message"), 1200);
 });
 
+function renderHeatmap() {
+  const days = [];
+  const today = new Date();
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(today.getTime() + i * 86400000);
+    const key = dt.toISOString().slice(0, 10);
+    const count = allLoans.filter((l) => l.status !== "returned" && String(l.due_date).slice(0, 10) === key).length;
+    const label = i === 0 ? "Today" : dt.toLocaleDateString("en-US", { weekday: "short" });
+    const cls = count >= 3 ? "hot" : count >= 1 ? "warm" : "";
+    days.push(`<div class="heat-cell ${cls}"><div class="heat-day">${label}</div><div class="heat-count">${count}</div></div>`);
+  }
+  document.getElementById("dueHeatmap").innerHTML = days.join("");
+}
+
 function renderAllData() {
   const total = allLoans.length;
   const returned = allLoans.filter((l) => l.status === "returned").length;
@@ -200,7 +197,6 @@ function renderAllData() {
   const rate = total ? Math.round((returned / total) * 100) : 100;
   const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
 
-  // KPI cards now live on Analytics page (removed from Home)
   document.getElementById("analyticsKpiCards").innerHTML = [
     ["Total Logged", total, 100],
     ["Active Loans", active, pct(active)],
@@ -214,10 +210,9 @@ function renderAllData() {
     </div>
   `).join("");
 
-  // Donut Chart
   const segments = [
     { label: "Returned", value: returned, color: "#34d399" },
-    { label: "Active", value: active, color: "#22d3ee" },
+    { label: "Active", value: active, color: "#38bdf8" },
     { label: "Overdue", value: overdue, color: "#fb7185" },
   ];
   const r = 78, circ = 2 * Math.PI * r;
@@ -241,7 +236,6 @@ function renderAllData() {
   document.getElementById("barGraph").innerHTML = barsHtml;
   document.getElementById("profileChart").innerHTML = barsHtml;
 
-  // Borrower Karma Leaderboard
   const map = new Map();
   for (const l of allLoans) {
     const key = l.borrower_name || "Unknown";
@@ -257,7 +251,6 @@ function renderAllData() {
     ? karmaRows.map((k) => `<div class="karma-row"><div><strong>${escapeHtml(k.name)}</strong> <span class="muted">(${k.items} items)</span></div><span class="karma-score">${k.score} KARMA</span></div>`).join("")
     : `<p class="muted">Add records in Ledger to compute borrower trust scores.</p>`;
 
-  // Profile Reliability Gauge
   const trust = total ? Math.max(15, Math.min(100, rate + (overdue === 0 ? 10 : -overdue * 12))) : 100;
   document.getElementById("reliabilityScore").textContent = `${trust}%`;
   const gr = 46, gcirc = 2 * Math.PI * gr, gdash = (trust / 100) * gcirc;
@@ -266,6 +259,7 @@ function renderAllData() {
     <circle cx="60" cy="60" r="${gr}" fill="none" stroke="#f59e0b" stroke-width="11" stroke-dasharray="${gdash} ${gcirc}" stroke-linecap="round" />
   `;
 
+  renderHeatmap();
   renderLedger();
 }
 
@@ -282,10 +276,13 @@ function renderLedger() {
     const overdue = isOverdue(l);
     return `
       <div class="record-row glass-tile ${overdue ? "overdue" : ""} ${l.status === "returned" ? "returned" : ""}">
-        <div>
-          <strong>${escapeHtml(l.item_name)}</strong> <span class="muted">— ${escapeHtml(l.borrower_name)}</span>
-          <span class="receipt-code">${receiptCode(l)}</span>
-          <div class="record-meta">Due: ${String(l.due_date).slice(0, 10)}${l.borrower_contact ? " • " + escapeHtml(l.borrower_contact) : ""}${l.note ? " • " + escapeHtml(l.note) : ""}</div>
+        <div class="record-left">
+          <div class="matrix-badge" aria-hidden="true"></div>
+          <div>
+            <strong>${escapeHtml(l.item_name)}</strong> <span class="muted">— ${escapeHtml(l.borrower_name)}</span>
+            <span class="receipt-code">${receiptCode(l)}</span>
+            <div class="record-meta">Due: ${String(l.due_date).slice(0, 10)}${l.borrower_contact ? " • " + escapeHtml(l.borrower_contact) : ""}${l.note ? " • " + escapeHtml(l.note) : ""}</div>
+          </div>
         </div>
         <div class="row-actions">
           ${l.status !== "returned" ? `<button class="btn-outline" onclick="openReminder(${l.id})">Reminder</button><button class="btn-outline" onclick="markReturned(${l.id})">Mark Returned</button>` : ""}

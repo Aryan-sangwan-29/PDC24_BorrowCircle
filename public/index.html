@@ -8,11 +8,7 @@
 </head>
 <body>
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
-  <div class="aurora-stage" aria-hidden="true">
-    <span class="ribbon r1"></span>
-    <span class="ribbon r2"></span>
-    <span class="ribbon r3"></span>
-  </div>
+  <div class="topo-backdrop" aria-hidden="true"></div>
 
   <!-- ALWAYS-VISIBLE NAVBAR -->
   <header class="site-header">
@@ -39,14 +35,14 @@
 
   <!-- MAIN MULTI-PAGE CONTENT -->
   <main class="main-wrap">
-    <!-- PAGE 1: HOME (KPI strip removed; clean high-impact hero + pillars) -->
+    <!-- PAGE 1: HOME -->
     <section id="page-home" class="page active anim-in">
       <div class="hero-block">
         <p class="eyebrow">CAMPUS TRUST &amp; ASSET ENGINE</p>
         <h1 class="hero-title">Borrow Smart.<br /><span>Return Without Friction.</span></h1>
         <p class="hero-sub">
-          A trust-indexed lending workspace for hostels, labs, and clubs—featuring handover receipts,
-          borrower karma scores, escalating reminders, and live telemetry charts.
+          A trust-indexed lending workspace for hostels, labs, and clubs—featuring visual handover matrices,
+          7-day due heatmaps, borrower karma scores, and live telemetry charts.
         </p>
         <div class="hero-btns">
           <button id="heroStartBtn" class="btn-solid btn-lg" type="button">Launch Workspace</button>
@@ -56,19 +52,22 @@
 
       <div class="info-band">
         <div class="info-item glass-tile">
-          <span class="info-num">01 / RECEIPTS</span>
-          <h3>Verifiable Handovers</h3>
-          <p>Every loan generates a unique receipt code and timestamped return proof.</p>
+          <div class="mini-graphic g-bars"><span></span><span></span><span></span><span></span></div>
+          <span class="info-num">01 / HANDOVER MATRIX</span>
+          <h3>Visual Receipt Codes</h3>
+          <p>Every item gets a unique matrix badge and timestamped return proof.</p>
         </div>
         <div class="info-item glass-tile">
-          <span class="info-num">02 / KARMA</span>
+          <div class="mini-graphic g-pulse"><span></span></div>
+          <span class="info-num">02 / 7-DAY RADAR</span>
+          <h3>Due-Date Heatmap</h3>
+          <p>Spot upcoming returns and overdue clusters at a single glance.</p>
+        </div>
+        <div class="info-item glass-tile">
+          <div class="mini-graphic g-wave"><span></span><span></span><span></span></div>
+          <span class="info-num">03 / KARMA ENGINE</span>
           <h3>Borrower Trust Index</h3>
-          <p>Automatic reliability scoring based on on-time vs. overdue returns.</p>
-        </div>
-        <div class="info-item glass-tile">
-          <span class="info-num">03 / ESCALATION</span>
-          <h3>Smart Reminder Engine</h3>
-          <p>One-click polite, hostel-warning, or final-call messages tailored to due status.</p>
+          <p>Automatic reliability scoring with escalating reminder drafts.</p>
         </div>
       </div>
     </section>
@@ -88,6 +87,14 @@
         </div>
       </div>
 
+      <div class="glass-tile heatmap-panel">
+        <div class="panel-title-row">
+          <h3>7-Day Return Heatmap</h3>
+          <span class="muted" style="font-size:12px;">Due density by day</span>
+        </div>
+        <div id="dueHeatmap" class="heatmap-grid"></div>
+      </div>
+
       <form id="loanForm" class="entry-form glass-tile">
         <input id="itemName" required placeholder="Item (e.g. Tripod, 100W Charger)" />
         <input id="borrowerName" required placeholder="Borrower name" />
@@ -100,7 +107,7 @@
       <div id="loanList" class="records-list"></div>
     </section>
 
-    <!-- PAGE 3: ANALYTICS (Moved KPI strip here as graphical tiles + charts + radar) -->
+    <!-- PAGE 3: ANALYTICS -->
     <section id="page-analytics" class="page anim-in">
       <div class="page-head">
         <div>
@@ -113,7 +120,7 @@
 
       <div class="charts-layout">
         <div class="chart-panel glass-tile">
-          <h3>Status Donut &amp; Spark Gauge</h3>
+          <h3>Status Donut</h3>
           <div class="donut-wrap">
             <svg id="donutChart" viewBox="0 0 220 220" class="donut-svg"></svg>
             <div id="donutLegend" class="legend"></div>
