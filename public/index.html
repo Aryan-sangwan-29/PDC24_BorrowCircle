@@ -21,6 +21,9 @@
       <nav class="nav-links" aria-label="Main Navigation">
         <button class="nav-btn active" data-route="home" type="button">Home</button>
         <button class="nav-btn" data-route="ledger" type="button">Ledger</button>
+        <button class="nav-btn" data-route="reminders" type="button">
+          Reminders <span id="unreadBadge" class="unread-pill hidden">0</span>
+        </button>
         <button class="nav-btn" data-route="analytics" type="button">Analytics</button>
         <button class="nav-btn" data-route="profile" type="button">Profile</button>
       </nav>
@@ -33,16 +36,15 @@
     </div>
   </header>
 
-  <!-- MAIN MULTI-PAGE CONTENT -->
   <main class="main-wrap">
     <!-- PAGE 1: HOME -->
     <section id="page-home" class="page active anim-in">
       <div class="hero-block">
         <p class="eyebrow">CAMPUS TRUST &amp; ASSET ENGINE</p>
-        <h1 class="hero-title">Borrow Smart.<br /><span>Return Without Friction.</span></h1>
+        <h1 class="hero-title">Borrow Smart.<br /><span>Verify With Unique IDs.</span></h1>
         <p class="hero-sub">
-          A trust-indexed lending workspace for hostels, labs, and clubs—featuring visual handover matrices,
-          7-day due heatmaps, borrower karma scores, and live telemetry charts.
+          Every user gets a permanent 6-digit profile code. Lenders verify code + email + phone before
+          logging items, and borrowers receive live in-app reminders right in their inbox.
         </p>
         <div class="hero-btns">
           <button id="heroStartBtn" class="btn-solid btn-lg" type="button">Launch Workspace</button>
@@ -53,21 +55,21 @@
       <div class="info-band">
         <div class="info-item glass-tile">
           <div class="mini-graphic g-bars"><span></span><span></span><span></span><span></span></div>
-          <span class="info-num">01 / HANDOVER MATRIX</span>
-          <h3>Visual Receipt Codes</h3>
-          <p>Every item gets a unique matrix badge and timestamped return proof.</p>
+          <span class="info-num">01 / UNIQUE CODE</span>
+          <h3>Identity Lock</h3>
+          <p>Share your 6-digit Profile Code so lenders verify who actually borrowed the gear.</p>
         </div>
         <div class="info-item glass-tile">
           <div class="mini-graphic g-pulse"><span></span></div>
-          <span class="info-num">02 / 7-DAY RADAR</span>
-          <h3>Due-Date Heatmap</h3>
-          <p>Spot upcoming returns and overdue clusters at a single glance.</p>
+          <span class="info-num">02 / IN-APP INBOX</span>
+          <h3>Live Reminders</h3>
+          <p>Reminders land directly inside the borrower's Reminders tab—no manual copy-paste needed.</p>
         </div>
         <div class="info-item glass-tile">
           <div class="mini-graphic g-wave"><span></span><span></span><span></span></div>
           <span class="info-num">03 / KARMA ENGINE</span>
-          <h3>Borrower Trust Index</h3>
-          <p>Automatic reliability scoring with escalating reminder drafts.</p>
+          <h3>7-Day Risk Radar</h3>
+          <p>Visual heatmaps, karma scores, and return telemetry in one workspace.</p>
         </div>
       </div>
     </section>
@@ -97,17 +99,30 @@
 
       <form id="loanForm" class="entry-form glass-tile">
         <input id="itemName" required placeholder="Item (e.g. Tripod, 100W Charger)" />
-        <input id="borrowerName" required placeholder="Borrower name" />
-        <input id="borrowerContact" placeholder="Phone or Room" />
+        <input id="borrowerCode" required maxlength="6" placeholder="Borrower 6-digit Code" />
+        <input id="borrowerEmail" type="email" required placeholder="Borrower registered email" />
+        <input id="borrowerContact" required placeholder="Borrower registered phone" />
         <input id="dueDate" type="date" required />
         <input id="note" placeholder="Condition / serial note" />
-        <button class="btn-solid" type="submit">+ Add Record</button>
+        <button class="btn-solid" type="submit">+ Verify &amp; Add</button>
       </form>
+      <p id="loanMsg" class="auth-msg" role="status"></p>
 
       <div id="loanList" class="records-list"></div>
     </section>
 
-    <!-- PAGE 3: ANALYTICS -->
+    <!-- PAGE 3: REMINDERS INBOX -->
+    <section id="page-reminders" class="page anim-in">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">BORROWER INBOX</p>
+          <h2>Received Reminders</h2>
+        </div>
+      </div>
+      <div id="remindersList" class="records-list"></div>
+    </section>
+
+    <!-- PAGE 4: ANALYTICS -->
     <section id="page-analytics" class="page anim-in">
       <div class="page-head">
         <div>
@@ -139,11 +154,11 @@
       </div>
     </section>
 
-    <!-- PAGE 4: PROFILE -->
+    <!-- PAGE 5: PROFILE -->
     <section id="page-profile" class="page anim-in">
       <div class="page-head">
         <div>
-          <p class="eyebrow">ACCOUNT &amp; RELIABILITY</p>
+          <p class="eyebrow">ACCOUNT &amp; UNIQUE CODE</p>
           <h2>Profile &amp; Graphical Summary</h2>
         </div>
       </div>
@@ -154,6 +169,12 @@
           <div>
             <h3 id="profileName">Guest User</h3>
             <p id="profileEmail" class="muted">Sign in to view account details</p>
+            <p id="profilePhone" class="muted" style="font-size:13px;"></p>
+            <div class="code-box" style="margin-top:10px;">
+              <span class="muted" style="font-size:12px;">Your Unique Code:</span>
+              <strong id="profileCode" class="code-tag">------</strong>
+              <button id="copyCodeBtn" class="btn-outline" type="button" style="padding:4px 10px;font-size:12px;">Copy Code</button>
+            </div>
           </div>
         </div>
         <div class="karma-ring-wrap">
@@ -177,19 +198,20 @@
     <span id="footerStatus">Guest Mode — Sign in for full access</span>
   </footer>
 
-  <!-- REMINDER MODAL -->
+  <!-- REMINDER SENDER MODAL -->
   <div id="reminderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card anim-in">
       <button id="closeReminderBtn" class="modal-close" type="button">×</button>
-      <p class="eyebrow">ESCALATING REMINDER ENGINE</p>
-      <h2>Draft Follow-Up Message</h2>
+      <p class="eyebrow">IN-APP REMINDER DISPATCH</p>
+      <h2>Send Reminder to Borrower</h2>
       <div class="auth-tabs">
         <button class="auth-tab tone-btn active" data-tone="polite" type="button">Polite</button>
         <button class="auth-tab tone-btn" data-tone="hostel" type="button">Hostel Warning</button>
         <button class="auth-tab tone-btn" data-tone="final" type="button">Final Call</button>
       </div>
       <textarea id="reminderText" rows="4" class="msg-box"></textarea>
-      <button id="copyReminderBtn" class="btn-solid full" type="button" style="margin-top:12px;">Copy Message</button>
+      <p id="reminderMsg" class="auth-msg" role="status"></p>
+      <button id="sendReminderBtn" class="btn-solid full" type="button" style="margin-top:10px;">Send In-App Reminder</button>
     </div>
   </div>
 
@@ -199,7 +221,7 @@
       <button id="closeAuthBtn" class="modal-close" type="button" aria-label="Close">×</button>
       <p class="eyebrow">ACCOUNT ACCESS</p>
       <h2 id="authTitle">Welcome to BorrowCircle</h2>
-      <p class="muted">Sign in or create an account to open Ledger, Analytics, and Profile.</p>
+      <p class="muted">Sign in or create an account to get your permanent Unique Code.</p>
 
       <div class="auth-tabs">
         <button id="tabLogin" class="auth-tab active" type="button">Login</button>
@@ -215,8 +237,9 @@
       <form id="signupForm" class="auth-form hidden">
         <label>Full Name <input id="signupName" type="text" required placeholder="Your Name" /></label>
         <label>Email <input id="signupEmail" type="email" required placeholder="you@example.com" /></label>
+        <label>Phone Number <input id="signupPhone" type="tel" required placeholder="98XXXXXXXX" /></label>
         <label>Password <input id="signupPass" type="password" minlength="6" required placeholder="Minimum 6 characters" /></label>
-        <button class="btn-solid full" type="submit">Create Account</button>
+        <button class="btn-solid full" type="submit">Create Account &amp; Get Code</button>
       </form>
 
       <p id="authMsg" class="auth-msg" role="status"></p>
