@@ -1,199 +1,193 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BorrowCircle Studio — PDC24 Campus Trust Suite</title>
+  <title>BorrowCircle — Campus Asset &amp; Trust Ledger</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <canvas id="studioCanvas" aria-hidden="true"></canvas>
-  <div class="aurora-mesh" aria-hidden="true"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
 
-  <!-- AUTH GATE -->
-  <section id="authGate" class="gate-wrap">
-    <div class="gate-frame anim-boot">
-      <div class="gate-topbar">
-        <span class="pulse-dot"></span>
-        <span>PDC24_BORROWCIRCLE // STUDIO GATE</span>
-        <span class="mono">NEON-AUTH</span>
+  <!-- ALWAYS-VISIBLE NAVBAR -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-route="home">
+        <span class="brand-badge">BC</span>
+        <span class="brand-name">BorrowCircle</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <button class="nav-btn active" data-route="home" type="button">Home</button>
+        <button class="nav-btn" data-route="ledger" type="button">Ledger</button>
+        <button class="nav-btn" data-route="analytics" type="button">Analytics</button>
+        <button class="nav-btn" data-route="profile" type="button">Profile</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="btn-outline" type="button">Dark Mode</button>
+        <button id="authOpenBtn" class="btn-solid" type="button">Login</button>
+        <button id="logoutBtn" class="btn-danger hidden" type="button">Logout</button>
       </div>
-
-      <h1 class="gate-title">BorrowCircle <span>Studio</span></h1>
-      <p class="gate-sub">
-        Multi-page campus &amp; hostel lending engine. Authenticate to unlock live ledgers,
-        telemetry, user directory, and per-account theme state.
-      </p>
-
-      <div class="gate-tabs">
-        <button id="tabLogin" class="gate-tab active" type="button">01 / Login</button>
-        <button id="tabSignup" class="gate-tab" type="button">02 / Create Account</button>
-      </div>
-
-      <form id="loginForm" class="gate-form">
-        <div class="field">
-          <label for="loginEmail">Email</label>
-          <input id="loginEmail" type="email" required placeholder="aryan@rishihood.edu.in" />
-        </div>
-        <div class="field">
-          <label for="loginPass">Password</label>
-          <input id="loginPass" type="password" required placeholder="••••••••" />
-        </div>
-        <button class="cta-glow" type="submit">Launch Workspace →</button>
-      </form>
-
-      <form id="signupForm" class="gate-form hidden">
-        <div class="field">
-          <label for="signupName">Full Name</label>
-          <input id="signupName" type="text" required placeholder="Aryan Sangwan" />
-        </div>
-        <div class="field">
-          <label for="signupEmail">Email</label>
-          <input id="signupEmail" type="email" required placeholder="aryan@rishihood.edu.in" />
-        </div>
-        <div class="field">
-          <label for="signupPass">Password</label>
-          <input id="signupPass" type="password" minlength="6" required placeholder="Minimum 6 characters" />
-        </div>
-        <button class="cta-glow" type="submit">Create &amp; Enter Studio →</button>
-      </form>
-
-      <p id="authMsg" class="gate-msg" role="status"></p>
     </div>
-  </section>
+  </header>
 
-  <!-- STUDIO SHELL -->
-  <div id="appShell" class="studio-shell hidden">
-    <header class="studio-nav">
-      <div class="nav-left">
-        <a href="#home" class="brand-lockup" data-route="home">
-          <span class="cube-badge">BC</span>
-          <div>
-            <strong>BorrowCircle</strong>
-            <small class="mono">RUNTIME v2.4</small>
-          </div>
-        </a>
-
-        <nav class="route-bar" aria-label="Workspace Pages">
-          <button class="route-btn active" data-route="home" type="button">Home</button>
-          <button class="route-btn" data-route="ledger" type="button">Ledger</button>
-          <button class="route-btn" data-route="analytics" type="button">Telemetry</button>
-          <button class="route-btn" data-route="profile" type="button">Users</button>
-        </nav>
+  <!-- MAIN MULTI-PAGE CONTENT -->
+  <main class="main-wrap">
+    <!-- PAGE 1: HOME (Always visible on load) -->
+    <section id="page-home" class="page active anim-in">
+      <div class="hero-block">
+        <p class="eyebrow">CAMPUS &amp; HOSTEL LENDING</p>
+        <h1 class="hero-title">Track Every Borrowed Item<br /><span>With Complete Clarity.</span></h1>
+        <p class="hero-sub">
+          Keep a clean record of chargers, tripods, books, and sports gear across friends and hostel rooms.
+          See due dates, overdue alerts, and return statistics in one place.
+        </p>
+        <div class="hero-btns">
+          <button id="heroStartBtn" class="btn-solid btn-lg" type="button">Get Started</button>
+          <button class="btn-outline btn-lg" data-route="analytics" type="button">View Analytics</button>
+        </div>
       </div>
 
-      <div class="nav-right">
-        <button id="themeToggle" class="pill-btn" type="button">Light Mode</button>
-        <span id="activeUserBadge" class="session-chip mono"></span>
-        <button id="logoutBtn" class="pill-btn danger" type="button">Logout</button>
+      <div class="kpi-strip" id="homeKpis"></div>
+
+      <div class="info-band">
+        <div class="info-item">
+          <span class="info-num">01</span>
+          <h3>Simple Logging</h3>
+          <p>Record the item, borrower name, due date, and a short note in seconds.</p>
+        </div>
+        <div class="info-item">
+          <span class="info-num">02</span>
+          <h3>Visual Insights</h3>
+          <p>Monitor return rates and overdue items using live donut and bar charts.</p>
+        </div>
+        <div class="info-item">
+          <span class="info-num">03</span>
+          <h3>Personal Workspace</h3>
+          <p>Sign in to unlock your ledger, analytics, and profile summary securely.</p>
+        </div>
       </div>
-    </header>
+    </section>
 
-    <main class="studio-main">
-      <!-- PAGE 1: HOME -->
-      <section id="page-home" class="page active anim-switch">
-        <div class="hero-band">
-          <div class="hero-copy">
-            <p class="kicker mono">// CAMPUS TRUST &amp; ASSET RUNTIME</p>
-            <h2>Every Borrowed Asset,<br /><span>Verified &amp; Traceable.</span></h2>
-            <p class="hero-desc">
-              Built like a developer workbench—zero clutter, instant status telemetry,
-              overdue risk signals, and PostgreSQL-backed multi-user sessions.
-            </p>
-            <div class="hero-actions">
-              <button class="cta-glow" data-jump="ledger" type="button">Open Ledger Console</button>
-              <button class="pill-btn" data-jump="analytics" type="button">View Telemetry</button>
-            </div>
-          </div>
+    <!-- PAGE 2: LEDGER (Login required) -->
+    <section id="page-ledger" class="page anim-in">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">ACTIVE RECORDS</p>
+          <h2>Borrow &amp; Return Ledger</h2>
+        </div>
+        <div class="filter-row">
+          <button class="chip active" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="borrowed" type="button">Active</button>
+          <button class="chip" data-filter="overdue" type="button">Overdue</button>
+          <button class="chip" data-filter="returned" type="button">Returned</button>
+        </div>
+      </div>
 
-          <div class="live-console mono">
-            <div class="console-head">
-              <span>● STREAM://BORROWCIRCLE</span>
-              <span id="consoleUser">LOCKED</span>
-            </div>
-            <div class="console-body" id="consoleTicker">
-              <div>&gt; initializing neon pg pool... ok</div>
-              <div>&gt; auth gate: enforced</div>
-              <div>&gt; awaiting telemetry sync...</div>
-            </div>
+      <form id="loanForm" class="entry-form">
+        <input id="itemName" required placeholder="Item name (e.g. Charger, Tripod)" />
+        <input id="borrowerName" required placeholder="Borrower name" />
+        <input id="borrowerContact" placeholder="Phone or Room" />
+        <input id="dueDate" type="date" required />
+        <input id="note" placeholder="Short note" />
+        <button class="btn-solid" type="submit">Add Record</button>
+      </form>
+
+      <div id="loanList" class="records-list"></div>
+    </section>
+
+    <!-- PAGE 3: ANALYTICS (Login required) -->
+    <section id="page-analytics" class="page anim-in">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">GRAPHICAL DATA</p>
+          <h2>Lending Analytics &amp; Charts</h2>
+        </div>
+      </div>
+
+      <div class="charts-layout">
+        <div class="chart-panel">
+          <h3>Status Distribution</h3>
+          <div class="donut-wrap">
+            <svg id="donutChart" viewBox="0 0 220 220" class="donut-svg"></svg>
+            <div id="donutLegend" class="legend"></div>
           </div>
         </div>
 
-        <div class="kpi-ribbon" id="homeMetrics"></div>
-
-        <div class="capability-grid">
-          <article class="cap-card">
-            <span class="cap-idx mono">01</span>
-            <h3>Session-Gated Multi-User Flow</h3>
-            <p>Scrypt-hashed accounts, guarded entry, and per-user Light/Dark theme persistence.</p>
-          </article>
-          <article class="cap-card">
-            <span class="cap-idx mono">02</span>
-            <h3>Deterministic Return States</h3>
-            <p>Live overdue detection, instant return timestamps, and filterable hostel streams.</p>
-          </article>
-          <article class="cap-card">
-            <span class="cap-idx mono">03</span>
-            <h3>Serverless Edge Ready</h3>
-            <p>Express + Neon PostgreSQL deployed cleanly on Vercel with zero cold-start drama.</p>
-          </article>
+        <div class="chart-panel">
+          <h3>Category Breakdown</h3>
+          <div id="barGraph" class="bar-graph"></div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- PAGE 2: LEDGER -->
-      <section id="page-ledger" class="page anim-switch">
-        <div class="section-bar">
+    <!-- PAGE 4: PROFILE (Login required) -->
+    <section id="page-profile" class="page anim-in">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">ACCOUNT SUMMARY</p>
+          <h2>Your Profile &amp; Activity</h2>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-info">
+          <div class="avatar" id="profileAvatar">A</div>
           <div>
-            <p class="kicker mono">// LIVE WORKSPACE</p>
-            <h2>Borrow &amp; Return Ledger</h2>
-          </div>
-          <div class="filter-group">
-            <button class="filter-btn active" data-filter="all" type="button">All</button>
-            <button class="filter-btn" data-filter="borrowed" type="button">Active</button>
-            <button class="filter-btn" data-filter="overdue" type="button">Overdue</button>
-            <button class="filter-btn" data-filter="returned" type="button">Returned</button>
+            <h3 id="profileName">Guest User</h3>
+            <p id="profileEmail" class="muted">Sign in to view account details</p>
           </div>
         </div>
 
-        <form id="loanForm" class="command-form">
-          <input id="itemName" required placeholder="Item (e.g. Sony Tripod, 100W GaN)" />
-          <input id="borrowerName" required placeholder="Borrower &amp; Room" />
-          <input id="borrowerContact" placeholder="Phone / Hostel Block" />
-          <input id="dueDate" type="date" required />
-          <input id="note" placeholder="Serial / condition note" />
-          <button class="cta-glow" type="submit">+ Commit Entry</button>
-        </form>
+        <div class="profile-metrics" id="profileMetrics"></div>
+      </div>
 
-        <div id="loanList" class="stream-list"></div>
-      </section>
+      <div class="chart-panel" style="margin-top: 24px;">
+        <h3>Your Return Reliability</h3>
+        <div id="profileChart" class="bar-graph"></div>
+      </div>
+    </section>
+  </main>
 
-      <!-- PAGE 3: ANALYTICS -->
-      <section id="page-analytics" class="page anim-switch">
-        <div class="section-bar">
-          <div>
-            <p class="kicker mono">// DIAGNOSTICS</p>
-            <h2>Return Velocity &amp; Risk</h2>
-          </div>
-        </div>
-        <div id="analyticsBars" class="telemetry-stack"></div>
-      </section>
+  <footer class="site-footer">
+    <span>BorrowCircle</span>
+    <span id="footerStatus">Guest Mode — Sign in for full access</span>
+  </footer>
 
-      <!-- PAGE 4: USERS -->
-      <section id="page-profile" class="page anim-switch">
-        <div class="section-bar">
-          <div>
-            <p class="kicker mono">// IDENTITY DIRECTORY</p>
-            <h2>Registered Workspace Users</h2>
-          </div>
-        </div>
-        <div id="userDirectory" class="directory-grid"></div>
-      </section>
-    </main>
+  <!-- AUTH MODAL (Opens only when clicking Login or a locked page) -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card anim-in">
+      <button id="closeAuthBtn" class="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">ACCOUNT ACCESS</p>
+      <h2 id="authTitle">Welcome to BorrowCircle</h2>
+      <p class="muted">Sign in or create an account to open Ledger, Analytics, and Profile.</p>
 
-    <footer class="studio-footer mono">
-      <span>BORROWCIRCLE STUDIO • EXPRESS + NEON POSTGRESQL + VERCEL</span>
-      <span id="footerStatus">SESSION LOCKED</span>
-    </footer>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" type="button">Login</button>
+        <button id="tabSignup" class="auth-tab" type="button">Create Account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label>Email <input id="loginEmail" type="email" required placeholder="you@example.com" /></label>
+        <label>Password <input id="loginPass" type="password" required placeholder="Enter password" /></label>
+        <button class="btn-solid full" type="submit">Login</button>
+      </form>
+
+      <form id="signupForm" class="auth-form hidden">
+        <label>Full Name <input id="signupName" type="text" required placeholder="Your Name" /></label>
+        <label>Email <input id="signupEmail" type="email" required placeholder="you@example.com" /></label>
+        <label>Password <input id="signupPass" type="password" minlength="6" required placeholder="Minimum 6 characters" /></label>
+        <button class="btn-solid full" type="submit">Create Account</button>
+      </form>
+
+      <p id="authMsg" class="auth-msg" role="status"></p>
+    </div>
   </div>
 
   <script src="/app.js"></script>

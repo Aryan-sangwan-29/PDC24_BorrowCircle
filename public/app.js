@@ -4,21 +4,21 @@ const THEME_PREFIX = "bc_theme_";
 let currentUser = null;
 let allLoans = [];
 let activeFilter = "all";
+let pendingRoute = null;
 
-const authGate = document.getElementById("authGate");
-const appShell = document.getElementById("appShell");
-const authMsg = document.getElementById("authMsg");
-const tabLogin = document.getElementById("tabLogin");
-const tabSignup = document.getElementById("tabSignup");
-const loginForm = document.getElementById("loginForm");
-const signupForm = document.getElementById("signupForm");
-
-// Subtle animated compiler-grid canvas
-(function initCanvas() {
-  const canvas = document.getElementById("studioCanvas");
+// Full-site animated particle network background
+(function initParticles() {
+  const canvas = document.getElementById("bgCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  let w = 0, h = 0, t = 0;
+  let w = 0, h = 0;
+  const dots = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00045,
+    vy: (Math.random() - 0.5) * 0.00045,
+    r: 1.5 + Math.random() * 2,
+  }));
 
   function resize() {
     w = canvas.width = window.innerWidth;
@@ -27,24 +27,39 @@ const signupForm = document.getElementById("signupForm");
   resize();
   window.addEventListener("resize", resize);
 
-  function draw() {
-    t += 0.008;
+  function loop() {
     ctx.clearRect(0, 0, w, h);
-    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
-    ctx.strokeStyle = isDark ? "rgba(148,163,184,0.06)" : "rgba(24,52,92,0.06)";
-    ctx.lineWidth = 1;
-    const step = 48;
-    const ox = (Math.sin(t) * 8) % step;
-    const oy = (Math.cos(t * 0.8) * 8) % step;
-    for (let x = ox; x < w; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const dotColor = dark ? "rgba(240,180,41,0.45)" : "rgba(24,52,92,0.22)";
+    const lineColor = dark ? "rgba(147,197,253,0.12)" : "rgba(24,52,92,0.08)";
+
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > 1) d.vx *= -1;
+      if (d.y < 0 || d.y > 1) d.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = dotColor;
+      ctx.fill();
     }
-    for (let y = oy; y < h; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const dx = (dots[i].x - dots[j].x) * w;
+        const dy = (dots[i].y - dots[j].y) * h;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140) {
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x * w, dots[i].y * h);
+          ctx.lineTo(dots[j].x * w, dots[j].y * h);
+          ctx.strokeStyle = lineColor;
+          ctx.stroke();
+        }
+      }
     }
-    requestAnimationFrame(draw);
+    requestAnimationFrame(loop);
   }
-  draw();
+  loop();
 })();
 
 function escapeHtml(v) {
@@ -53,43 +68,98 @@ function escapeHtml(v) {
   }[m]));
 }
 
-function pushConsole(line) {
-  const el = document.getElementById("consoleTicker");
-  if (!el) return;
-  const div = document.createElement("div");
-  div.textContent = `> ${line}`;
-  el.appendChild(div);
-  while (el.children.length > 5) el.removeChild(el.firstChild);
-}
-
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
-  const btn = document.getElementById("themeToggle");
-  if (btn) btn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
-  if (currentUser?.email) localStorage.setItem(THEME_PREFIX + currentUser.email, theme);
+  document.getElementById("themeToggle").textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+  localStorage.setItem(THEME_PREFIX + (currentUser?.email || "guest"), theme);
+}
+
+function openAuthModal(targetRoute = null) {
+  pendingRoute = targetRoute;
+  document.getElementById("authMsg").textContent = "";
+  document.getElementById("authModal").classList.remove("hidden");
+}
+
+function closeAuthModal() {
+  document.getElementById("authModal").classList.add("hidden");
+}
+
+function showPage(route) {
+  document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.route === route));
+  const el = document.getElementById("page-" + route);
+  if (el) {
+    el.classList.remove("anim-in");
+    void el.offsetWidth;
+    el.classList.add("anim-in", "active");
+  }
+}
+
+function navigate(route) {
+  if (route !== "home" && !currentUser) {
+    openAuthModal(route);
+    return;
+  }
+  showPage(route);
 }
 
 function setSession(user) {
   currentUser = user;
+  const authBtn = document.getElementById("authOpenBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const footer = document.getElementById("footerStatus");
+
   if (user) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    const savedTheme = localStorage.getItem(THEME_PREFIX + user.email) || "dark";
-    applyTheme(savedTheme);
-    authGate.classList.add("hidden");
-    appShell.classList.remove("hidden");
-    document.getElementById("activeUserBadge").textContent = `${user.name} • ${user.email}`;
-    document.getElementById("consoleUser").textContent = user.email.toUpperCase();
-    document.getElementById("footerStatus").textContent = `ACTIVE SESSION: ${user.email}`;
-    pushConsole(`authenticated ${user.email}`);
-    refreshUsersDirectory();
+    authBtn.classList.add("hidden");
+    logoutBtn.classList.remove("hidden");
+    footer.textContent = `Signed in as ${user.name}`;
+    document.getElementById("profileName").textContent = user.name;
+    document.getElementById("profileEmail").textContent = user.email;
+    document.getElementById("profileAvatar").textContent = (user.name || "U").charAt(0).toUpperCase();
+    applyTheme(localStorage.getItem(THEME_PREFIX + user.email) || "light");
     loadLoans();
+    if (pendingRoute) {
+      showPage(pendingRoute);
+      pendingRoute = null;
+    }
   } else {
     localStorage.removeItem(SESSION_KEY);
-    appShell.classList.add("hidden");
-    authGate.classList.remove("hidden");
-    document.getElementById("footerStatus").textContent = "SESSION LOCKED";
+    allLoans = [];
+    authBtn.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+    footer.textContent = "Guest Mode — Sign in for full access";
+    applyTheme(localStorage.getItem(THEME_PREFIX + "guest") || "light");
+    showPage("home");
+    renderAllData();
   }
 }
+
+// Nav & Auth events
+document.querySelectorAll("[data-route]").forEach((el) => {
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    navigate(el.dataset.route);
+  });
+});
+
+document.getElementById("heroStartBtn").addEventListener("click", () => {
+  if (currentUser) showPage("ledger");
+  else openAuthModal("ledger");
+});
+document.getElementById("authOpenBtn").addEventListener("click", () => openAuthModal());
+document.getElementById("closeAuthBtn").addEventListener("click", closeAuthModal);
+document.getElementById("logoutBtn").addEventListener("click", () => setSession(null));
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+});
+
+const tabLogin = document.getElementById("tabLogin");
+const tabSignup = document.getElementById("tabSignup");
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+const authMsg = document.getElementById("authMsg");
 
 tabLogin.addEventListener("click", () => {
   tabLogin.classList.add("active"); tabSignup.classList.remove("active");
@@ -116,6 +186,7 @@ signupForm.addEventListener("submit", async (e) => {
   });
   const data = await res.json();
   if (!res.ok) return (authMsg.textContent = data.error || "Signup failed.");
+  closeAuthModal();
   setSession(data.user);
 });
 
@@ -132,42 +203,15 @@ loginForm.addEventListener("submit", async (e) => {
   });
   const data = await res.json();
   if (!res.ok) return (authMsg.textContent = data.error || "Login failed.");
+  closeAuthModal();
   setSession(data.user);
 });
 
-document.getElementById("logoutBtn").addEventListener("click", () => setSession(null));
-
-document.getElementById("themeToggle").addEventListener("click", () => {
-  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-  applyTheme(next);
-  pushConsole(`theme switched -> ${next}`);
-});
-
-function navigate(route) {
-  document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-  document.querySelectorAll(".route-btn").forEach((b) => b.classList.toggle("active", b.dataset.route === route));
-  const target = document.getElementById("page-" + route);
-  if (target) {
-    target.classList.remove("anim-switch");
-    void target.offsetWidth;
-    target.classList.add("anim-switch");
-    target.classList.add("active");
-  }
-  pushConsole(`route -> /${route}`);
-}
-
-document.querySelectorAll("[data-route], [data-jump]").forEach((el) => {
-  el.addEventListener("click", (e) => {
-    e.preventDefault();
-    navigate(el.dataset.route || el.dataset.jump);
-  });
-});
-
-document.querySelectorAll(".filter-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    activeFilter = btn.dataset.filter;
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    activeFilter = chip.dataset.filter;
     renderLedger();
   });
 });
@@ -177,30 +221,61 @@ function isOverdue(loan) {
   return String(loan.due_date).slice(0, 10) < new Date().toISOString().slice(0, 10);
 }
 
-function renderMetrics() {
+function renderAllData() {
   const total = allLoans.length;
-  const active = allLoans.filter((l) => l.status !== "returned").length;
+  const returned = allLoans.filter((l) => l.status === "returned").length;
   const overdue = allLoans.filter(isOverdue).length;
-  const returned = total - active;
+  const active = total - returned - overdue;
+  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
 
-  document.getElementById("homeMetrics").innerHTML = [
-    ["Total Records", total],
+  document.getElementById("homeKpis").innerHTML = [
+    ["Total Logged", total],
     ["Active Loans", active],
     ["Overdue", overdue],
-    ["Returned", returned],
-  ].map(([lbl, val]) => `<div class="kpi-box"><div class="kpi-val">${val}</div><div class="kpi-lbl">${lbl}</div></div>`).join("");
+    ["Return Rate", `${pct(returned)}%`],
+  ].map(([lbl, num]) => `<div><div class="kpi-num">${num}</div><div class="kpi-lbl">${lbl}</div></div>`).join("");
 
-  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
-  document.getElementById("analyticsBars").innerHTML = [
-    ["Returned / Settled", returned, pct(returned)],
-    ["Active Borrowed", active, pct(active)],
-    ["Overdue Risk", overdue, pct(overdue)],
-  ].map(([label, count, p]) => `
-    <div class="bar-card">
-      <div class="bar-top"><span>${label}</span><strong class="mono">${count} (${p}%)</strong></div>
-      <div class="bar-rail"><div class="bar-fill" style="width:${p}%"></div></div>
+  document.getElementById("profileMetrics").innerHTML = [
+    ["Total", total],
+    ["Returned", returned],
+    ["Active", active],
+    ["Overdue", overdue],
+  ].map(([lbl, num]) => `<div><div class="kpi-num">${num}</div><div class="kpi-lbl">${lbl}</div></div>`).join("");
+
+  // SVG Donut Chart
+  const segments = [
+    { label: "Returned", value: returned, color: "#15803d" },
+    { label: "Active", value: active, color: "#18345c" },
+    { label: "Overdue", value: overdue, color: "#b91c1c" },
+  ];
+  const radius = 78;
+  const circ = 2 * Math.PI * radius;
+  let offset = 0;
+  const svg = document.getElementById("donutChart");
+  if (total === 0) {
+    svg.innerHTML = `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="rgba(24,52,92,0.16)" stroke-width="26" />`;
+  } else {
+    svg.innerHTML = segments.map((s) => {
+      const len = (s.value / total) * circ;
+      const circle = `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${s.color}" stroke-width="26" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" />`;
+      offset += len;
+      return circle;
+    }).join("");
+  }
+  document.getElementById("donutLegend").innerHTML = segments
+    .map((s) => `<div class="legend-item"><span class="dot" style="background:${s.color}"></span><span>${s.label}: <strong>${s.value}</strong> (${pct(s.value)}%)</span></div>`)
+    .join("");
+
+  const barsHtml = segments.map((s) => `
+    <div>
+      <div class="bar-row-head"><span>${s.label}</span><strong>${s.value} (${pct(s.value)}%)</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct(s.value)}%;background:${s.color}"></div></div>
     </div>
   `).join("");
+  document.getElementById("barGraph").innerHTML = barsHtml;
+  document.getElementById("profileChart").innerHTML = barsHtml;
+
+  renderLedger();
 }
 
 function renderLedger() {
@@ -212,42 +287,24 @@ function renderLedger() {
   });
   const el = document.getElementById("loanList");
   if (!rows.length) {
-    el.innerHTML = `<div class="dir-card"><span class="row-meta">No entries match this filter.</span></div>`;
+    el.innerHTML = `<p class="muted">No records match this filter yet.</p>`;
     return;
   }
   el.innerHTML = rows.map((l) => {
     const overdue = isOverdue(l);
     return `
-      <div class="stream-row ${overdue ? "overdue" : ""} ${l.status === "returned" ? "returned" : ""}">
+      <div class="record-row ${overdue ? "overdue" : ""} ${l.status === "returned" ? "returned" : ""}">
         <div>
-          <strong>${escapeHtml(l.item_name)}</strong> <span class="row-meta">— ${escapeHtml(l.borrower_name)}</span>
-          <div class="row-meta mono">DUE: ${String(l.due_date).slice(0, 10)}${l.borrower_contact ? " • " + escapeHtml(l.borrower_contact) : ""}${l.note ? " • " + escapeHtml(l.note) : ""}</div>
+          <strong>${escapeHtml(l.item_name)}</strong> — <span>${escapeHtml(l.borrower_name)}</span>
+          <div class="record-meta">Due: ${String(l.due_date).slice(0, 10)}${l.borrower_contact ? " • " + escapeHtml(l.borrower_contact) : ""}${l.note ? " • " + escapeHtml(l.note) : ""}</div>
         </div>
         <div class="row-actions">
-          ${l.status !== "returned" ? `<button class="pill-btn" onclick="markReturned(${l.id})">Mark Returned</button>` : ""}
-          <button class="pill-btn danger" onclick="removeLoan(${l.id})">Delete</button>
+          ${l.status !== "returned" ? `<button class="btn-outline" onclick="markReturned(${l.id})">Mark Returned</button>` : ""}
+          <button class="btn-danger" onclick="removeLoan(${l.id})">Delete</button>
         </div>
       </div>
     `;
   }).join("");
-}
-
-async function refreshUsersDirectory() {
-  const el = document.getElementById("userDirectory");
-  try {
-    const res = await fetch("/api/auth/users");
-    const users = res.ok ? await res.json() : [];
-    el.innerHTML = users.length
-      ? users.map((u) => `
-          <div class="dir-card">
-            <div><strong>${escapeHtml(u.name)}</strong> <span class="row-meta mono">${escapeHtml(u.email)}</span></div>
-            <span class="session-chip mono">${escapeHtml(u.role || "member")}</span>
-          </div>
-        `).join("")
-      : `<div class="dir-card"><span class="row-meta">No users in Neon yet.</span></div>`;
-  } catch {
-    el.innerHTML = `<div class="dir-card"><span class="row-meta">Could not load users.</span></div>`;
-  }
 }
 
 async function loadLoans() {
@@ -255,12 +312,10 @@ async function loadLoans() {
     const q = currentUser?.email ? `?owner=${encodeURIComponent(currentUser.email)}` : "";
     const res = await fetch(`/api/loans${q}`);
     allLoans = res.ok ? await res.json() : [];
-    pushConsole(`synced ${allLoans.length} ledger rows`);
   } catch {
     allLoans = [];
   }
-  renderMetrics();
-  renderLedger();
+  renderAllData();
 }
 
 document.getElementById("dueDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
@@ -283,19 +338,16 @@ document.getElementById("loanForm").addEventListener("submit", async (e) => {
   if (res.ok) {
     e.target.reset();
     document.getElementById("dueDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    pushConsole(`committed loan: ${payload.itemName}`);
     loadLoans();
   }
 });
 
 window.markReturned = async (id) => {
   await fetch(`/api/loans/${id}/return`, { method: "PATCH" });
-  pushConsole(`settled loan #${id}`);
   loadLoans();
 };
 window.removeLoan = async (id) => {
   await fetch(`/api/loans/${id}`, { method: "DELETE" });
-  pushConsole(`deleted loan #${id}`);
   loadLoans();
 };
 
