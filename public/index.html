@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BorrowCircle Studio — PDC24 Campus Trust Suite</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="studioCanvas" aria-hidden="true"></canvas>
+  <div class="aurora-mesh" aria-hidden="true"></div>
+
+  <!-- AUTH GATE -->
+  <section id="authGate" class="gate-wrap">
+    <div class="gate-frame anim-boot">
+      <div class="gate-topbar">
+        <span class="pulse-dot"></span>
+        <span>PDC24_BORROWCIRCLE // STUDIO GATE</span>
+        <span class="mono">NEON-AUTH</span>
+      </div>
+
+      <h1 class="gate-title">BorrowCircle <span>Studio</span></h1>
+      <p class="gate-sub">
+        Multi-page campus &amp; hostel lending engine. Authenticate to unlock live ledgers,
+        telemetry, user directory, and per-account theme state.
+      </p>
+
+      <div class="gate-tabs">
+        <button id="tabLogin" class="gate-tab active" type="button">01 / Login</button>
+        <button id="tabSignup" class="gate-tab" type="button">02 / Create Account</button>
+      </div>
+
+      <form id="loginForm" class="gate-form">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" required placeholder="aryan@rishihood.edu.in" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" />
+        </div>
+        <button class="cta-glow" type="submit">Launch Workspace →</button>
+      </form>
+
+      <form id="signupForm" class="gate-form hidden">
+        <div class="field">
+          <label for="signupName">Full Name</label>
+          <input id="signupName" type="text" required placeholder="Aryan Sangwan" />
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email" required placeholder="aryan@rishihood.edu.in" />
+        </div>
+        <div class="field">
+          <label for="signupPass">Password</label>
+          <input id="signupPass" type="password" minlength="6" required placeholder="Minimum 6 characters" />
+        </div>
+        <button class="cta-glow" type="submit">Create &amp; Enter Studio →</button>
+      </form>
+
+      <p id="authMsg" class="gate-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- STUDIO SHELL -->
+  <div id="appShell" class="studio-shell hidden">
+    <header class="studio-nav">
+      <div class="nav-left">
+        <a href="#home" class="brand-lockup" data-route="home">
+          <span class="cube-badge">BC</span>
+          <div>
+            <strong>BorrowCircle</strong>
+            <small class="mono">RUNTIME v2.4</small>
+          </div>
+        </a>
+
+        <nav class="route-bar" aria-label="Workspace Pages">
+          <button class="route-btn active" data-route="home" type="button">Home</button>
+          <button class="route-btn" data-route="ledger" type="button">Ledger</button>
+          <button class="route-btn" data-route="analytics" type="button">Telemetry</button>
+          <button class="route-btn" data-route="profile" type="button">Users</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <button id="themeToggle" class="pill-btn" type="button">Light Mode</button>
+        <span id="activeUserBadge" class="session-chip mono"></span>
+        <button id="logoutBtn" class="pill-btn danger" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <!-- PAGE 1: HOME -->
+      <section id="page-home" class="page active anim-switch">
+        <div class="hero-band">
+          <div class="hero-copy">
+            <p class="kicker mono">// CAMPUS TRUST &amp; ASSET RUNTIME</p>
+            <h2>Every Borrowed Asset,<br /><span>Verified &amp; Traceable.</span></h2>
+            <p class="hero-desc">
+              Built like a developer workbench—zero clutter, instant status telemetry,
+              overdue risk signals, and PostgreSQL-backed multi-user sessions.
+            </p>
+            <div class="hero-actions">
+              <button class="cta-glow" data-jump="ledger" type="button">Open Ledger Console</button>
+              <button class="pill-btn" data-jump="analytics" type="button">View Telemetry</button>
+            </div>
+          </div>
+
+          <div class="live-console mono">
+            <div class="console-head">
+              <span>● STREAM://BORROWCIRCLE</span>
+              <span id="consoleUser">LOCKED</span>
+            </div>
+            <div class="console-body" id="consoleTicker">
+              <div>&gt; initializing neon pg pool... ok</div>
+              <div>&gt; auth gate: enforced</div>
+              <div>&gt; awaiting telemetry sync...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-ribbon" id="homeMetrics"></div>
+
+        <div class="capability-grid">
+          <article class="cap-card">
+            <span class="cap-idx mono">01</span>
+            <h3>Session-Gated Multi-User Flow</h3>
+            <p>Scrypt-hashed accounts, guarded entry, and per-user Light/Dark theme persistence.</p>
+          </article>
+          <article class="cap-card">
+            <span class="cap-idx mono">02</span>
+            <h3>Deterministic Return States</h3>
+            <p>Live overdue detection, instant return timestamps, and filterable hostel streams.</p>
+          </article>
+          <article class="cap-card">
+            <span class="cap-idx mono">03</span>
+            <h3>Serverless Edge Ready</h3>
+            <p>Express + Neon PostgreSQL deployed cleanly on Vercel with zero cold-start drama.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- PAGE 2: LEDGER -->
+      <section id="page-ledger" class="page anim-switch">
+        <div class="section-bar">
+          <div>
+            <p class="kicker mono">// LIVE WORKSPACE</p>
+            <h2>Borrow &amp; Return Ledger</h2>
+          </div>
+          <div class="filter-group">
+            <button class="filter-btn active" data-filter="all" type="button">All</button>
+            <button class="filter-btn" data-filter="borrowed" type="button">Active</button>
+            <button class="filter-btn" data-filter="overdue" type="button">Overdue</button>
+            <button class="filter-btn" data-filter="returned" type="button">Returned</button>
+          </div>
+        </div>
+
+        <form id="loanForm" class="command-form">
+          <input id="itemName" required placeholder="Item (e.g. Sony Tripod, 100W GaN)" />
+          <input id="borrowerName" required placeholder="Borrower &amp; Room" />
+          <input id="borrowerContact" placeholder="Phone / Hostel Block" />
+          <input id="dueDate" type="date" required />
+          <input id="note" placeholder="Serial / condition note" />
+          <button class="cta-glow" type="submit">+ Commit Entry</button>
+        </form>
+
+        <div id="loanList" class="stream-list"></div>
+      </section>
+
+      <!-- PAGE 3: ANALYTICS -->
+      <section id="page-analytics" class="page anim-switch">
+        <div class="section-bar">
+          <div>
+            <p class="kicker mono">// DIAGNOSTICS</p>
+            <h2>Return Velocity &amp; Risk</h2>
+          </div>
+        </div>
+        <div id="analyticsBars" class="telemetry-stack"></div>
+      </section>
+
+      <!-- PAGE 4: USERS -->
+      <section id="page-profile" class="page anim-switch">
+        <div class="section-bar">
+          <div>
+            <p class="kicker mono">// IDENTITY DIRECTORY</p>
+            <h2>Registered Workspace Users</h2>
+          </div>
+        </div>
+        <div id="userDirectory" class="directory-grid"></div>
+      </section>
+    </main>
+
+    <footer class="studio-footer mono">
+      <span>BORROWCIRCLE STUDIO • EXPRESS + NEON POSTGRESQL + VERCEL</span>
+      <span id="footerStatus">SESSION LOCKED</span>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
