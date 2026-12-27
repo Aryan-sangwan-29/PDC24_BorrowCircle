@@ -10,7 +10,6 @@
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
   <div class="topo-backdrop" aria-hidden="true"></div>
 
-  <!-- ALWAYS-VISIBLE NAVBAR -->
   <header class="site-header">
     <div class="nav-inner">
       <a href="#home" class="brand" data-route="home">
@@ -37,14 +36,14 @@
   </header>
 
   <main class="main-wrap">
-    <!-- PAGE 1: HOME -->
+    <!-- HOME -->
     <section id="page-home" class="page active anim-in">
       <div class="hero-block">
         <p class="eyebrow">CAMPUS TRUST &amp; ASSET ENGINE</p>
         <h1 class="hero-title">Borrow Smart.<br /><span>Verify With Unique IDs.</span></h1>
         <p class="hero-sub">
-          Every user gets a permanent 6-digit profile code. Lenders verify code + email + phone before
-          logging items, and borrowers receive live in-app reminders right in their inbox.
+          2-step handover confirmation, return condition tags, privacy-safe code lookup,
+          extension requests, shared room pools, CSV/printable receipts, and cookie-backed sessions.
         </p>
         <div class="hero-btns">
           <button id="heroStartBtn" class="btn-solid btn-lg" type="button">Launch Workspace</button>
@@ -55,26 +54,26 @@
       <div class="info-band">
         <div class="info-item glass-tile">
           <div class="mini-graphic g-bars"><span></span><span></span><span></span><span></span></div>
-          <span class="info-num">01 / UNIQUE CODE</span>
-          <h3>Identity Lock</h3>
-          <p>Share your 6-digit Profile Code so lenders verify who actually borrowed the gear.</p>
+          <span class="info-num">01 / 2-STEP HANDOVER</span>
+          <h3>Verified Receipts</h3>
+          <p>Borrowers confirm receipt in-app and return items with condition tags.</p>
         </div>
         <div class="info-item glass-tile">
           <div class="mini-graphic g-pulse"><span></span></div>
-          <span class="info-num">02 / IN-APP INBOX</span>
-          <h3>Live Reminders</h3>
-          <p>Reminders land directly inside the borrower's Reminders tab—no manual copy-paste needed.</p>
+          <span class="info-num">02 / SHARED POOLS</span>
+          <h3>Club &amp; Hostel Gear</h3>
+          <p>Toggle shared room/event pools and filter by category or hostel block.</p>
         </div>
         <div class="info-item glass-tile">
           <div class="mini-graphic g-wave"><span></span><span></span><span></span></div>
-          <span class="info-num">03 / KARMA ENGINE</span>
-          <h3>7-Day Risk Radar</h3>
-          <p>Visual heatmaps, karma scores, and return telemetry in one workspace.</p>
+          <span class="info-num">03 / SESSION SECURITY</span>
+          <h3>HttpOnly Cookies</h3>
+          <p>Server-verified sessions, extension approvals, and CSV/printable audit slips.</p>
         </div>
       </div>
     </section>
 
-    <!-- PAGE 2: LEDGER -->
+    <!-- LEDGER -->
     <section id="page-ledger" class="page anim-in">
       <div class="page-head">
         <div>
@@ -86,6 +85,20 @@
           <button class="chip" data-filter="borrowed" type="button">Active</button>
           <button class="chip" data-filter="overdue" type="button">Overdue</button>
           <button class="chip" data-filter="returned" type="button">Returned</button>
+          <select id="categoryFilter" class="select-chip">
+            <option value="all">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Books">Books</option>
+            <option value="Sports">Sports</option>
+            <option value="Lab Gear">Lab Gear</option>
+          </select>
+          <select id="blockFilter" class="select-chip">
+            <option value="all">All Blocks</option>
+            <option value="Hostel A">Hostel A</option>
+            <option value="Hostel B">Hostel B</option>
+            <option value="Hostel C">Hostel C</option>
+          </select>
+          <button id="exportCsvBtn" class="btn-outline" type="button">Export CSV</button>
         </div>
       </div>
 
@@ -99,30 +112,47 @@
 
       <form id="loanForm" class="entry-form glass-tile">
         <input id="itemName" required placeholder="Item (e.g. Tripod, 100W Charger)" />
-        <input id="borrowerCode" required maxlength="6" placeholder="Borrower 6-digit Code" />
-        <input id="borrowerEmail" type="email" required placeholder="Borrower registered email" />
-        <input id="borrowerContact" required placeholder="Borrower registered phone" />
+        <input id="borrowerCode" required maxlength="6" placeholder="6-digit Code" />
+        <input id="borrowerEmail" type="email" required placeholder="Borrower email" />
+        <input id="borrowerContact" required placeholder="Borrower phone" />
+        <select id="category">
+          <option value="Electronics">Electronics</option>
+          <option value="Books">Books</option>
+          <option value="Sports">Sports</option>
+          <option value="Lab Gear">Lab Gear</option>
+        </select>
+        <select id="hostelBlock">
+          <option value="Hostel A">Hostel A</option>
+          <option value="Hostel B">Hostel B</option>
+          <option value="Hostel C">Hostel C</option>
+        </select>
         <input id="dueDate" type="date" required />
-        <input id="note" placeholder="Condition / serial note" />
+        <input id="note" placeholder="Condition / note" />
+        <label class="check-inline"><input id="poolMode" type="checkbox" /> Shared Pool</label>
         <button class="btn-solid" type="submit">+ Verify &amp; Add</button>
       </form>
+      <div id="lookupPreview" class="lookup-bar muted"></div>
       <p id="loanMsg" class="auth-msg" role="status"></p>
 
       <div id="loanList" class="records-list"></div>
     </section>
 
-    <!-- PAGE 3: REMINDERS INBOX -->
+    <!-- REMINDERS (INBOX + SENT LOG) -->
     <section id="page-reminders" class="page anim-in">
       <div class="page-head">
         <div>
-          <p class="eyebrow">BORROWER INBOX</p>
-          <h2>Received Reminders</h2>
+          <p class="eyebrow">REMINDER CENTER</p>
+          <h2>Inbox &amp; Sent Log</h2>
+        </div>
+        <div class="filter-row">
+          <button class="chip active" data-box="inbox" type="button">Inbox</button>
+          <button class="chip" data-box="sent" type="button">Sent Log</button>
         </div>
       </div>
       <div id="remindersList" class="records-list"></div>
     </section>
 
-    <!-- PAGE 4: ANALYTICS -->
+    <!-- ANALYTICS -->
     <section id="page-analytics" class="page anim-in">
       <div class="page-head">
         <div>
@@ -130,9 +160,7 @@
           <h2>Lending Analytics &amp; Risk Radar</h2>
         </div>
       </div>
-
       <div id="analyticsKpiCards" class="kpi-grid"></div>
-
       <div class="charts-layout">
         <div class="chart-panel glass-tile">
           <h3>Status Donut</h3>
@@ -141,20 +169,18 @@
             <div id="donutLegend" class="legend"></div>
           </div>
         </div>
-
         <div class="chart-panel glass-tile">
-          <h3>Urgency &amp; Distribution Bars</h3>
+          <h3>Category &amp; Status Bars</h3>
           <div id="barGraph" class="bar-graph"></div>
         </div>
       </div>
-
       <div class="chart-panel glass-tile" style="margin-top: 22px;">
         <h3>Borrower Trust / Karma Leaderboard</h3>
         <div id="karmaBoard" class="karma-list"></div>
       </div>
     </section>
 
-    <!-- PAGE 5: PROFILE -->
+    <!-- PROFILE -->
     <section id="page-profile" class="page anim-in">
       <div class="page-head">
         <div>
@@ -162,7 +188,6 @@
           <h2>Profile &amp; Graphical Summary</h2>
         </div>
       </div>
-
       <div class="profile-grid glass-tile">
         <div class="profile-info">
           <div class="avatar" id="profileAvatar">A</div>
@@ -185,7 +210,6 @@
           </div>
         </div>
       </div>
-
       <div class="chart-panel glass-tile" style="margin-top: 22px;">
         <h3>Personal Return Breakdown</h3>
         <div id="profileChart" class="bar-graph"></div>
@@ -198,7 +222,7 @@
     <span id="footerStatus">Guest Mode — Sign in for full access</span>
   </footer>
 
-  <!-- REMINDER SENDER MODAL -->
+  <!-- REMINDER MODAL -->
   <div id="reminderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card anim-in">
       <button id="closeReminderBtn" class="modal-close" type="button">×</button>
@@ -222,18 +246,15 @@
       <p class="eyebrow">ACCOUNT ACCESS</p>
       <h2 id="authTitle">Welcome to BorrowCircle</h2>
       <p class="muted">Sign in or create an account to get your permanent Unique Code.</p>
-
       <div class="auth-tabs">
         <button id="tabLogin" class="auth-tab active" type="button">Login</button>
         <button id="tabSignup" class="auth-tab" type="button">Create Account</button>
       </div>
-
       <form id="loginForm" class="auth-form">
         <label>Email <input id="loginEmail" type="email" required placeholder="you@example.com" /></label>
         <label>Password <input id="loginPass" type="password" required placeholder="Enter password" /></label>
         <button class="btn-solid full" type="submit">Login</button>
       </form>
-
       <form id="signupForm" class="auth-form hidden">
         <label>Full Name <input id="signupName" type="text" required placeholder="Your Name" /></label>
         <label>Email <input id="signupEmail" type="email" required placeholder="you@example.com" /></label>
@@ -241,7 +262,6 @@
         <label>Password <input id="signupPass" type="password" minlength="6" required placeholder="Minimum 6 characters" /></label>
         <button class="btn-solid full" type="submit">Create Account &amp; Get Code</button>
       </form>
-
       <p id="authMsg" class="auth-msg" role="status"></p>
     </div>
   </div>
