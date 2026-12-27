@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BorrowCircle — Campus Asset &amp; Trust Ledger</title>
+  <title>BorrowCircle — Campus Trust &amp; Asset Engine</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
-  <div class="ambient-orbs" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
+  <div class="aurora-stage" aria-hidden="true">
+    <span class="ribbon r1"></span>
+    <span class="ribbon r2"></span>
+    <span class="ribbon r3"></span>
   </div>
 
   <!-- ALWAYS-VISIBLE NAVBAR -->
@@ -30,7 +30,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button id="themeToggle" class="btn-outline" type="button">Dark Mode</button>
+        <button id="themeToggle" class="btn-outline" type="button">Light Mode</button>
         <button id="authOpenBtn" class="btn-solid" type="button">Login</button>
         <button id="logoutBtn" class="btn-danger hidden" type="button">Logout</button>
       </div>
@@ -39,47 +39,45 @@
 
   <!-- MAIN MULTI-PAGE CONTENT -->
   <main class="main-wrap">
-    <!-- PAGE 1: HOME (Always visible on load) -->
+    <!-- PAGE 1: HOME (KPI strip removed; clean high-impact hero + pillars) -->
     <section id="page-home" class="page active anim-in">
       <div class="hero-block">
-        <p class="eyebrow">CAMPUS &amp; HOSTEL LENDING</p>
-        <h1 class="hero-title">Track Every Borrowed Item<br /><span>With Complete Clarity.</span></h1>
+        <p class="eyebrow">CAMPUS TRUST &amp; ASSET ENGINE</p>
+        <h1 class="hero-title">Borrow Smart.<br /><span>Return Without Friction.</span></h1>
         <p class="hero-sub">
-          Keep a clean record of chargers, tripods, books, and sports gear across friends and hostel rooms.
-          See due dates, overdue alerts, and return statistics in one place.
+          A trust-indexed lending workspace for hostels, labs, and clubs—featuring handover receipts,
+          borrower karma scores, escalating reminders, and live telemetry charts.
         </p>
         <div class="hero-btns">
-          <button id="heroStartBtn" class="btn-solid btn-lg" type="button">Get Started</button>
-          <button class="btn-outline btn-lg" data-route="analytics" type="button">View Analytics</button>
+          <button id="heroStartBtn" class="btn-solid btn-lg" type="button">Launch Workspace</button>
+          <button class="btn-outline btn-lg" data-route="analytics" type="button">Explore Telemetry</button>
         </div>
       </div>
 
-      <div class="kpi-strip" id="homeKpis"></div>
-
       <div class="info-band">
-        <div class="info-item">
-          <span class="info-num">01</span>
-          <h3>Simple Logging</h3>
-          <p>Record the item, borrower name, due date, and a short note in seconds.</p>
+        <div class="info-item glass-tile">
+          <span class="info-num">01 / RECEIPTS</span>
+          <h3>Verifiable Handovers</h3>
+          <p>Every loan generates a unique receipt code and timestamped return proof.</p>
         </div>
-        <div class="info-item">
-          <span class="info-num">02</span>
-          <h3>Visual Insights</h3>
-          <p>Monitor return rates and overdue items using live donut and bar charts.</p>
+        <div class="info-item glass-tile">
+          <span class="info-num">02 / KARMA</span>
+          <h3>Borrower Trust Index</h3>
+          <p>Automatic reliability scoring based on on-time vs. overdue returns.</p>
         </div>
-        <div class="info-item">
-          <span class="info-num">03</span>
-          <h3>Personal Workspace</h3>
-          <p>Sign in to unlock your ledger, analytics, and profile summary securely.</p>
+        <div class="info-item glass-tile">
+          <span class="info-num">03 / ESCALATION</span>
+          <h3>Smart Reminder Engine</h3>
+          <p>One-click polite, hostel-warning, or final-call messages tailored to due status.</p>
         </div>
       </div>
     </section>
 
-    <!-- PAGE 2: LEDGER (Login required) -->
+    <!-- PAGE 2: LEDGER -->
     <section id="page-ledger" class="page anim-in">
       <div class="page-head">
         <div>
-          <p class="eyebrow">ACTIVE RECORDS</p>
+          <p class="eyebrow">LIVE WORKSPACE</p>
           <h2>Borrow &amp; Return Ledger</h2>
         </div>
         <div class="filter-row">
@@ -90,53 +88,60 @@
         </div>
       </div>
 
-      <form id="loanForm" class="entry-form">
-        <input id="itemName" required placeholder="Item name (e.g. Charger, Tripod)" />
+      <form id="loanForm" class="entry-form glass-tile">
+        <input id="itemName" required placeholder="Item (e.g. Tripod, 100W Charger)" />
         <input id="borrowerName" required placeholder="Borrower name" />
         <input id="borrowerContact" placeholder="Phone or Room" />
         <input id="dueDate" type="date" required />
-        <input id="note" placeholder="Short note" />
-        <button class="btn-solid" type="submit">Add Record</button>
+        <input id="note" placeholder="Condition / serial note" />
+        <button class="btn-solid" type="submit">+ Add Record</button>
       </form>
 
       <div id="loanList" class="records-list"></div>
     </section>
 
-    <!-- PAGE 3: ANALYTICS (Login required) -->
+    <!-- PAGE 3: ANALYTICS (Moved KPI strip here as graphical tiles + charts + radar) -->
     <section id="page-analytics" class="page anim-in">
       <div class="page-head">
         <div>
-          <p class="eyebrow">GRAPHICAL DATA</p>
-          <h2>Lending Analytics &amp; Charts</h2>
+          <p class="eyebrow">GRAPHICAL TELEMETRY</p>
+          <h2>Lending Analytics &amp; Risk Radar</h2>
         </div>
       </div>
 
+      <div id="analyticsKpiCards" class="kpi-grid"></div>
+
       <div class="charts-layout">
-        <div class="chart-panel">
-          <h3>Status Distribution</h3>
+        <div class="chart-panel glass-tile">
+          <h3>Status Donut &amp; Spark Gauge</h3>
           <div class="donut-wrap">
             <svg id="donutChart" viewBox="0 0 220 220" class="donut-svg"></svg>
             <div id="donutLegend" class="legend"></div>
           </div>
         </div>
 
-        <div class="chart-panel">
-          <h3>Category Breakdown</h3>
+        <div class="chart-panel glass-tile">
+          <h3>Urgency &amp; Distribution Bars</h3>
           <div id="barGraph" class="bar-graph"></div>
         </div>
       </div>
+
+      <div class="chart-panel glass-tile" style="margin-top: 22px;">
+        <h3>Borrower Trust / Karma Leaderboard</h3>
+        <div id="karmaBoard" class="karma-list"></div>
+      </div>
     </section>
 
-    <!-- PAGE 4: PROFILE (Login required) -->
+    <!-- PAGE 4: PROFILE -->
     <section id="page-profile" class="page anim-in">
       <div class="page-head">
         <div>
-          <p class="eyebrow">ACCOUNT SUMMARY</p>
-          <h2>Your Profile &amp; Activity</h2>
+          <p class="eyebrow">ACCOUNT &amp; RELIABILITY</p>
+          <h2>Profile &amp; Graphical Summary</h2>
         </div>
       </div>
 
-      <div class="profile-grid">
+      <div class="profile-grid glass-tile">
         <div class="profile-info">
           <div class="avatar" id="profileAvatar">A</div>
           <div>
@@ -144,12 +149,17 @@
             <p id="profileEmail" class="muted">Sign in to view account details</p>
           </div>
         </div>
-
-        <div class="profile-metrics" id="profileMetrics"></div>
+        <div class="karma-ring-wrap">
+          <svg id="reliabilityGauge" viewBox="0 0 120 120" class="gauge-svg"></svg>
+          <div>
+            <div class="gauge-val" id="reliabilityScore">100%</div>
+            <div class="muted" style="font-size:12px;">Trust Index</div>
+          </div>
+        </div>
       </div>
 
-      <div class="chart-panel" style="margin-top: 24px;">
-        <h3>Your Return Reliability</h3>
+      <div class="chart-panel glass-tile" style="margin-top: 22px;">
+        <h3>Personal Return Breakdown</h3>
         <div id="profileChart" class="bar-graph"></div>
       </div>
     </section>
@@ -160,7 +170,23 @@
     <span id="footerStatus">Guest Mode — Sign in for full access</span>
   </footer>
 
-  <!-- AUTH MODAL (Opens only when clicking Login or a locked page) -->
+  <!-- REMINDER MODAL -->
+  <div id="reminderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card anim-in">
+      <button id="closeReminderBtn" class="modal-close" type="button">×</button>
+      <p class="eyebrow">ESCALATING REMINDER ENGINE</p>
+      <h2>Draft Follow-Up Message</h2>
+      <div class="auth-tabs">
+        <button class="auth-tab tone-btn active" data-tone="polite" type="button">Polite</button>
+        <button class="auth-tab tone-btn" data-tone="hostel" type="button">Hostel Warning</button>
+        <button class="auth-tab tone-btn" data-tone="final" type="button">Final Call</button>
+      </div>
+      <textarea id="reminderText" rows="4" class="msg-box"></textarea>
+      <button id="copyReminderBtn" class="btn-solid full" type="button" style="margin-top:12px;">Copy Message</button>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
   <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal-card anim-in">
       <button id="closeAuthBtn" class="modal-close" type="button" aria-label="Close">×</button>
